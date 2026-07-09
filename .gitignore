@@ -1,7 +1,7 @@
 venv/
 build/
 dist/
-src/bemi_django.egg-info/
+src/pgstack_django.egg-info/
 .pypirc
 **/__pycache__/
 .vscode/

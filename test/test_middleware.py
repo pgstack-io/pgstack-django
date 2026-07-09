@@ -64,14 +64,17 @@ class TestBemiDBWrapper(SimpleTestCase):
         bemi_context_var.set({'user': 'test_user'})
         self.middleware(self.execute_mock, self.sql, self.params, self.many, self.context)
         called_sql = self.execute_mock.call_args[0][0]
-        self.assertTrue(called_sql.endswith("Bemi*/;"))
+        self.assertTrue(called_sql.startswith("INSERT /*Bemi "))
+        self.assertIn(" Bemi*/ INTO table_name", called_sql)
 
     def test_sql_comment_added_after_striping(self):
         bemi_context_var.set({'user': 'test_user'})
         self.sql = "INSERT INTO table_name (column1) VALUES ('value1'); "
         self.middleware(self.execute_mock, self.sql, self.params, self.many, self.context)
         called_sql = self.execute_mock.call_args[0][0]
-        self.assertTrue(called_sql.endswith("Bemi*/;"))
+        self.assertTrue(called_sql.startswith("INSERT /*Bemi "))
+        self.assertIn(" Bemi*/ INTO table_name", called_sql)
+        self.assertTrue(called_sql.endswith(";"))
 
     def test_sql_comment_not_too_large(self):
         bemi_context_var.set({'user': 'test_user' * 1000})
@@ -82,5 +85,6 @@ class TestBemiDBWrapper(SimpleTestCase):
     def test_exception_handling(self):
         bemi_context_var.set({'user': 'test_user'})
         with mock.patch('json.dumps', side_effect=Exception('Test exception')):
-            self.middleware(self.execute_mock, self.sql, self.params, self.many, self.context)
+            with self.assertLogs('bemi.middleware', level='ERROR'):
+                self.middleware(self.execute_mock, self.sql, self.params, self.many, self.context)
             self.execute_mock.assert_called_with(self.sql, self.params, self.many, self.context)

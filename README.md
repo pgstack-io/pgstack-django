@@ -1,18 +1,18 @@
 <div align="center">
-  <a href="https://bemi.io">
+  <a href="https://pgstack.io">
     <img width="1201" alt="bemi-banner" src="https://docs.bemi.io/img/bemi-banner.png">
   </a>
 
   <p align="center">
-    <a href="https://bemi.io">Website</a>
+    <a href="https://pgstack.io">Website</a>
     ·
     <a href="https://docs.bemi.io">Docs</a>
     ·
-    <a href="https://github.com/BemiHQ/bemi-django-example">Example</a>
+    <a href="https://github.com/BemiHQ/pgstack-django-example">Example</a>
     ·
-    <a href="https://github.com/BemiHQ/bemi-django/issues/new">Report Bug</a>
+    <a href="https://github.com/BemiHQ/pgstack-django/issues/new">Report Bug</a>
     ·
-    <a href="https://github.com/BemiHQ/bemi-django/issues/new">Request Feature</a>
+    <a href="https://github.com/BemiHQ/pgstack-django/issues/new">Request Feature</a>
     ·
     <a href="https://discord.gg/mXeZ6w2tGf">Discord</a>
     ·
@@ -22,13 +22,13 @@
   </p>
 </div>
 
-# Bemi Django
+# PgStack Django
 
-[Bemi](https://bemi.io) plugs into [Django](https://github.com/django/django) and your existing PostgreSQL database to track data changes automatically. It unlocks robust context-aware audit trails and time travel querying inside your application.
+[PgStack](https://pgstack.io) plugs into [Django](https://github.com/django/django) and your existing PostgreSQL database to track data changes automatically. It unlocks robust context-aware audit trails and time travel querying inside your application.
 
-Designed with simplicity and non-invasiveness in mind, Bemi doesn't require any alterations to your existing database structure. It operates in the background, empowering you with data change tracking features.
+Designed with simplicity and non-invasiveness in mind, PgStack doesn't require any alterations to your existing database structure. It operates in the background, empowering you with data change tracking features.
 
-This library is an optional Django integration, enabling you to pass application-specific context when performing database changes. This can include context such as the 'where' (API endpoint, worker, etc.), 'who' (user, cron job, etc.), and 'how' behind a change, thereby enriching the information captured by Bemi.
+This library is an optional Django integration, enabling you to pass application-specific context when performing database changes. This can include context such as the 'where' (API endpoint, worker, etc.), 'who' (user, cron job, etc.), and 'how' behind a change, thereby enriching the information captured by PgStack.
 
 ## Contents
 
@@ -52,7 +52,7 @@ See [an example repo](https://github.com/BemiHQ/bemi-django-example) for Django 
 
 ## Use cases
 
-There's a wide range of use cases that Bemi is built for! The tech was initially built as a compliance engineering system for fintech that supported $15B worth of assets under management, but has since been extracted into a general-purpose utility. Some use cases include:
+There's a wide range of use cases that PgStack is built for! The tech was initially built as a compliance engineering system for fintech that supported $15B worth of assets under management, but has since been extracted into a general-purpose utility. Some use cases include:
 
 - **Audit Trails:** Use logs for compliance purposes or surface them to customer support and external customers.
 - **Change Reversion:** Revert changes made by a user or rollback all data changes within an API request.
@@ -67,7 +67,7 @@ There's a wide range of use cases that Bemi is built for! The tech was initially
 Install the Python package
 
 ```sh
-pip install bemi-django
+pip install pgstack-django
 ```
 
 Add the `bemi` app to your Django project's `INSTALLED_APPS`
@@ -83,7 +83,7 @@ Run the migration to add lightweight PostgreSQL triggers for passing application
 python manage.py migrate bemi
 ```
 
-Add the Bemi middleware to your Django project app and add the path to a `get_bemi_context` function to automatically pass application context with all tracked database changes made within an HTTP request:
+Add the PgStack middleware to your Django project app and add the path to a `get_bemi_context` function to automatically pass application context with all tracked database changes made within an HTTP request:
 
 ```py
 # settings.py
@@ -165,15 +165,15 @@ Check out our [Django docs](https://docs.bemi.io/orms/django) for more details.
 
 ## Architecture overview
 
-Bemi is designed to be lightweight and secure. It takes a practical approach to achieving the benefits of [event sourcing](https://blog.bemi.io/rethinking-event-sourcing/) without requiring rearchitecting existing code, switching to highly specialized databases, or using unnecessary git-like abstractions on top of databases. We want your system to work the way it already does with your existing database to allow keeping things as simple as possible.
+PgStack is designed to be lightweight and secure. It takes a practical approach to achieving the benefits of [event sourcing](https://blog.bemi.io/rethinking-event-sourcing/) without requiring rearchitecting existing code, switching to highly specialized databases, or using unnecessary git-like abstractions on top of databases. We want your system to work the way it already does with your existing database to allow keeping things as simple as possible.
 
-Bemi plugs into both the database and application levels, ensuring 100% reliability and a comprehensive understanding of every change.
+PgStack plugs into both the database and application levels, ensuring 100% reliability and a comprehensive understanding of every change.
 
-On the database level, Bemi securely connects to PostgreSQL's [Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html) and implements [Change Data Capture](https://blog.bemi.io/cdc/). This allows tracking even the changes that get triggered via direct SQL.
+On the database level, PgStack securely connects to PostgreSQL's [Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html) and implements [Change Data Capture](https://blog.bemi.io/cdc/). This allows tracking even the changes that get triggered via direct SQL.
 
 On the application level, this Python package automatically passes application context to the replication logs to enhance the low-level database changes. For example, information about a user who made a change, an API endpoint where the change was triggered, a worker name that automatically triggered database changes, etc.
 
-Bemi workers then stitch the low-level data with the application context and store this information in a structured easily queryable format, as depicted below:
+PgStack workers then stitch the low-level data with the application context and store this information in a structured easily queryable format, as depicted below:
 
 ![bemi-architechture](https://docs.bemi.io/img/architecture.png)
 

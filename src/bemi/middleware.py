@@ -51,11 +51,12 @@ class BemiDBWrapper:
             if not isinstance(bemi_context, dict):
                 return execute(sql, params, many, context)
 
-            if not re.match(r"(INSERT|UPDATE|DELETE)\s", sql, re.IGNORECASE):
+            mutation_match = re.match(r"(INSERT|UPDATE|DELETE)\s", sql, re.IGNORECASE)
+            if not mutation_match:
                 return execute(sql, params, many, context)
 
             json_str = json.dumps({ **bemi_context, 'SQL': sql })
-            escaped_sql_json = quote(json_str, safe='{},[]:"\'\-/_=()% ')
+            escaped_sql_json = quote(json_str, safe='{},[]:"\'-/_=()% ')
             escaped_sql_json = escaped_sql_json.replace('*/', '* /').replace('/*', '/ *').replace('--', '- -').replace('%', '%%')
 
             sql_comment = " /*Bemi " + escaped_sql_json + " Bemi*/"
@@ -64,10 +65,7 @@ class BemiDBWrapper:
                 return execute(sql, params, many, context)
 
             striped_sql = sql.rstrip()
-            if striped_sql[-1] == ";":
-                sql_with_comment = striped_sql[:-1] + sql_comment + ";"
-            else:
-                sql_with_comment = striped_sql + sql_comment
+            sql_with_comment = striped_sql[:mutation_match.end(1)] + sql_comment + striped_sql[mutation_match.end(1):]
             return execute(sql_with_comment, params, many, context)
         except Exception as e:
             logger.exception(f"Error in BemiDBWrapper while executing SQL: {sql}. Error: {str(e)}")
