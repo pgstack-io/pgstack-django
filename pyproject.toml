@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pgstack-django"
-version = "0.1.4"
+version = "0.2.0"
 authors = [
   { name="Evgeny Li", email="evgeny@pgstack.io" },
 ]
@@ -38,12 +38,12 @@ license = { file = "LICENSE" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["bemi*"]
+include = ["pgstack_django*"]
 
 [tool.setuptools.package-data]
-"bemi" = ["migrations/*.py"]
+"pgstack_django" = ["migrations/*.py"]
 
 [project.urls]
-Homepage = "https://github.com/BemiHQ/pgstack-django"
-Issues = "https://github.com/BemiHQ/pgstack-django/issues"
-Documentation = "https://docs.bemi.io/orms/django"
+Homepage = "https://github.com/pgstack-io/pgstack-django"
+Issues = "https://github.com/pgstack-io/pgstack-django/issues"
+Documentation = "https://pgstack.io/docs/audit/orms/django"

@@ -1,8 +1,8 @@
-.PHONY: build test
+.PHONY: install build publish test
 
 install:
 	devbox install && \
-	devbox run "pip install --upgrade twine build 'psycopg[binary]' && pip install -e ."
+	devbox run "python -m pip install --upgrade twine build 'psycopg[binary]' && python -m pip install -e ."
 
 build:
 	devbox run "python -m build && twine check dist/*"

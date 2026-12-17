@@ -1,7 +1,7 @@
 from django.db import models
-from .managers import BemiChangeManager
+from .managers import PgStackChangeManager
 
-class BemiChange(models.Model):
+class PgStackChange(models.Model):
     operation = models.CharField(max_length=10)
     table = models.CharField(max_length=255)
     primary_key = models.CharField(max_length=255)
@@ -10,7 +10,7 @@ class BemiChange(models.Model):
     context = models.JSONField(null=True)
     committed_at = models.DateTimeField()
 
-    objects = BemiChangeManager()
+    objects = PgStackChangeManager()
 
     class Meta:
         db_table = 'changes'

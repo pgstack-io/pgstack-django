@@ -1,5 +1,5 @@
 from django.db import migrations
-from bemi import Bemi
+from pgstack_django import PgStack
 
 class Migration(migrations.Migration):
 
@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunSQL(
-            sql=Bemi.migration_up(),
-            reverse_sql=Bemi.migration_down()
+            sql=PgStack.migration_up(),
+            reverse_sql=PgStack.migration_down()
         ),
     ]

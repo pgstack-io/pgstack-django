@@ -2,7 +2,7 @@ from django.db import models
 from django.db.models.expressions import RawSQL, ExpressionWrapper
 from django.db.models import BooleanField
 
-class BemiChangeQuerySet(models.QuerySet):
+class PgStackChangeQuerySet(models.QuerySet):
     def before(self, data):
         return self.filter(before__contains=data)
 

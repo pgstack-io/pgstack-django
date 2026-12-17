@@ -1,24 +1,21 @@
 <div align="center">
   <a href="https://pgstack.io">
-    <img width="1201" alt="bemi-banner" src="https://docs.bemi.io/img/bemi-banner.png">
   </a>
 
   <p align="center">
     <a href="https://pgstack.io">Website</a>
     ·
-    <a href="https://docs.bemi.io">Docs</a>
+    <a href="https://pgstack.io/docs">Docs</a>
     ·
-    <a href="https://github.com/BemiHQ/pgstack-django-example">Example</a>
+    <a href="https://github.com/pgstack-io/pgstack-django-example">Example</a>
     ·
-    <a href="https://github.com/BemiHQ/pgstack-django/issues/new">Report Bug</a>
+    <a href="https://github.com/pgstack-io/pgstack-django/issues/new">Report Bug</a>
     ·
-    <a href="https://github.com/BemiHQ/pgstack-django/issues/new">Request Feature</a>
+    <a href="https://github.com/pgstack-io/pgstack-django/issues/new">Request Feature</a>
     ·
     <a href="https://discord.gg/mXeZ6w2tGf">Discord</a>
     ·
-    <a href="https://x.com/BemiHQ">X</a>
     ·
-    <a href="https://www.linkedin.com/company/bemihq/about">LinkedIn</a>
   </p>
 </div>
 
@@ -48,7 +45,7 @@ This library is an optional Django integration, enabling you to pass application
 - Scalability with an automatically provisioned cloud infrastructure
 - Full ownership of your data
 
-See [an example repo](https://github.com/BemiHQ/bemi-django-example) for Django that automatically tracks all changes.
+See [an example repo](https://github.com/pgstack-io/pgstack-django-example) for Django that automatically tracks all changes.
 
 ## Use cases
 
@@ -70,34 +67,34 @@ Install the Python package
 pip install pgstack-django
 ```
 
-Add the `bemi` app to your Django project's `INSTALLED_APPS`
+Add the PgStack app to your Django project's `INSTALLED_APPS`
 ```py
 INSTALLED_APPS = [
     # Your other apps
-    'bemi',
+    'pgstack_django.PgStackConfig',
 ]
 ```
 
 Run the migration to add lightweight PostgreSQL triggers for passing application context with all data changes into PostgreSQL's replication log
 ```sh
-python manage.py migrate bemi
+python manage.py migrate
 ```
 
-Add the PgStack middleware to your Django project app and add the path to a `get_bemi_context` function to automatically pass application context with all tracked database changes made within an HTTP request:
+Add the PgStack middleware to your Django project app and add the path to a `get_pgstack_context` function to automatically pass application context with all tracked database changes made within an HTTP request:
 
 ```py
 # settings.py
 MIDDLEWARE = [
     # Your other middlewares
-    'bemi.BemiMiddleware',
+    'pgstack_django.PgStackMiddleware',
 ]
 
-BEMI_CONTEXT_FUNCTION = 'your_project.utils.get_bemi_context'
+PGSTACK_CONTEXT_FUNCTION = 'your_project.utils.get_pgstack_context'
 ```
 
 ```py
 # utils.py
-def get_bemi_context(request):
+def get_pgstack_context(request):
     # Return any custom context dict
     return {
       'user_id': request.user.id,
@@ -113,71 +110,21 @@ Application context:
 
 Application context will automatically include the original SQL query that performed data changes, which is generally useful for troubleshooting purposes.
 
-## Data change tracking
-
-### Local database
-
-To test data change tracking and the Django integration with a locally connected PostgreSQL, you need to set up your local PostgreSQL.
-
-First, make sure your database has `SHOW wal_level;` returning `logical`. Otherwise, you need to run the following SQL command:
-
-```sql
--- Don't forget to restart your PostgreSQL server after running this command
-ALTER SYSTEM SET wal_level = logical;
-```
-
-To track both the "before" and "after" states on data changes, please run the following SQL command:
-
-```sql
-ALTER TABLE [YOUR_TABLE_NAME] REPLICA IDENTITY FULL;
-```
-
-Then, run a Docker container that connects to your local PostgreSQL database and starts tracking all data changes:
-
-```sh
-docker run \
-  -e DB_HOST=host.docker.internal \
-  -e DB_PORT=5432 \
-  -e DB_NAME=[YOUR_DATABASE] \
-  -e DB_USER=postgres \
-  -e DB_PASSWORD=postgres \
-  public.ecr.aws/bemi/dev:latest
-```
-
-Replace `DB_NAME` with your local database name. Note that `DB_HOST` pointing to `host.docker.internal` allows accessing `127.0.0.1` on your host machine if you run PostgreSQL outside Docker. Customize `DB_USER` and `DB_PASSWORD` with your PostgreSQL credentials if needed.
-
-Now try making some database changes. This will add a new record in the `changes` table within the same local database after a few seconds:
-
-```
-psql postgres://postgres:postgres@127.0.0.1:5432/[YOUR_DATABASE] -c \
-  'SELECT "primary_key", "table", "operation", "before", "after", "context", "committed_at" FROM changes;'
-
- primary_key | table | operation |                       before                       |                       after                         |                        context                                                            |      committed_at
--------------+-------+-----------+----------------------------------------------------+-----------------------------------------------------+-------------------------------------------------------------------------------------------+------------------------
- 26          | todo  | CREATE    | {}                                                 | {"id": 26, "task": "Sleep", "is_completed": false}  | {"user_id": 187234, "endpoint": "/todo", "method": "POST", "SQL": "INSERT INTO ..."}      | 2023-12-11 17:09:09+00
- 27          | todo  | CREATE    | {}                                                 | {"id": 27, "task": "Eat", "is_completed": false}    | {"user_id": 187234, "endpoint": "/todo", "method": "POST", "SQL": "INSERT INTO ..."}      | 2023-12-11 17:09:11+00
- 28          | todo  | CREATE    | {}                                                 | {"id": 28, "task": "Repeat", "is_completed": false} | {"user_id": 187234, "endpoint": "/todo", "method": "POST", "SQL": "INSERT INTO ..."}      | 2023-12-11 17:09:13+00
- 26          | todo  | UPDATE    | {"id": 26, "task": "Sleep", "is_completed": false} | {"id": 26, "task": "Sleep", "is_completed": true}   | {"user_id": 187234, "endpoint": "/todo/complete", "method": "PUT", "SQL": "UPDATE ..."}   | 2023-12-11 17:09:15+00
- 27          | todo  | DELETE    | {"id": 27, "task": "Eat", "is_completed": false}   | {}                                                  | {"user_id": 187234, "endpoint": "/todo/27", "method": "DELETE", "SQL": "DELETE FROM ..."} | 2023-12-11 17:09:18+00
-```
-
-Check out our [Django docs](https://docs.bemi.io/orms/django) for more details.
+When upgrading an existing installation, run `python manage.py migrate` before deploying the new middleware.
 
 ## Architecture overview
 
-PgStack is designed to be lightweight and secure. It takes a practical approach to achieving the benefits of [event sourcing](https://blog.bemi.io/rethinking-event-sourcing/) without requiring rearchitecting existing code, switching to highly specialized databases, or using unnecessary git-like abstractions on top of databases. We want your system to work the way it already does with your existing database to allow keeping things as simple as possible.
+PgStack is designed to be lightweight and secure. It takes a practical approach to achieving the benefits of event sourcing without requiring rearchitecting existing code, switching to highly specialized databases, or using unnecessary git-like abstractions on top of databases. We want your system to work the way it already does with your existing database to allow keeping things as simple as possible.
 
 PgStack plugs into both the database and application levels, ensuring 100% reliability and a comprehensive understanding of every change.
 
-On the database level, PgStack securely connects to PostgreSQL's [Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html) and implements [Change Data Capture](https://blog.bemi.io/cdc/). This allows tracking even the changes that get triggered via direct SQL.
+On the database level, PgStack securely connects to PostgreSQL's [Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html) and implements change data capture. This allows tracking even the changes that get triggered via direct SQL.
 
 On the application level, this Python package automatically passes application context to the replication logs to enhance the low-level database changes. For example, information about a user who made a change, an API endpoint where the change was triggered, a worker name that automatically triggered database changes, etc.
 
-PgStack workers then stitch the low-level data with the application context and store this information in a structured easily queryable format, as depicted below:
+PgStack workers then stitch the low-level data with the application context and store this information in a structured easily queryable format.
 
-![bemi-architechture](https://docs.bemi.io/img/architecture.png)
-
-The cloud solution includes worker ingesters, queues for fault tolerance, and a serverless PostgreSQL. If you are interested in running a self-hosted version yourself, see our [self-hosting docs](https://docs.bemi.io/self-hosting).
+The cloud solution includes worker ingesters, queues for fault tolerance, and a serverless PostgreSQL.
 
 ## License
 
