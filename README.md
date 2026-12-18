@@ -14,8 +14,6 @@
     <a href="https://github.com/pgstack-io/pgstack-django/issues/new">Request Feature</a>
     ·
     <a href="https://discord.gg/mXeZ6w2tGf">Discord</a>
-    ·
-    ·
   </p>
 </div>
 
@@ -109,6 +107,22 @@ Application context:
 * Is passed directly into PG [Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html) with data changes without affecting the structure of the database and SQL queries.
 
 Application context will automatically include the original SQL query that performed data changes, which is generally useful for troubleshooting purposes.
+
+Make database changes and make sure they're all stored in the `audit.changes` table of your PgStack database
+
+```
+psql [PGSTACK_DB_URL] -c 'SELECT "primary_key", "table", "operation", "before", "after", "context", "committed_at" FROM audit.changes;'
+
+ primary_key | table | operation |                                before                               |                                after                                 |                                          context                                           |      committed_at
+-------------+-------+-----------+---------------------------------------------------------------------+----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+------------------------
+ 26          | todos | CREATE    | {}                                                                  | {"id": 26, "title": "Sleep", "description": "", "completed": false}  | {"user_id": null, "method": "POST", "path": "/todos/create/", "SQL": "INSERT INTO ..."}    | 2023-12-11 17:09:09+00
+ 27          | todos | CREATE    | {}                                                                  | {"id": 27, "title": "Eat", "description": "", "completed": false}    | {"user_id": null, "method": "POST", "path": "/todos/create/", "SQL": "INSERT INTO ..."}    | 2023-12-11 17:09:11+00
+ 28          | todos | CREATE    | {}                                                                  | {"id": 28, "title": "Repeat", "description": "", "completed": false} | {"user_id": null, "method": "POST", "path": "/todos/create/", "SQL": "INSERT INTO ..."}    | 2023-12-11 17:09:13+00
+ 26          | todos | UPDATE    | {"id": 26, "title": "Sleep", "description": "", "completed": false} | {"id": 26, "title": "Sleep", "description": "", "completed": true}   | {"user_id": null, "method": "POST", "path": "/todos/update/26/", "SQL": "UPDATE ..."}      | 2023-12-11 17:09:15+00
+ 27          | todos | DELETE    | {"id": 27, "title": "Eat", "description": "", "completed": false}   | {}                                                                   | {"user_id": null, "method": "POST", "path": "/todos/delete/27/", "SQL": "DELETE FROM ..."} | 2023-12-11 17:09:18+00
+```
+
+Check out our [Django docs](https://pgstack.io/docs/audit/orms/django) for more details.
 
 When upgrading an existing installation, run `python manage.py migrate` before deploying the new middleware.
 
