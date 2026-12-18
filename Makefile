@@ -5,6 +5,7 @@ install:
 	devbox run "python -m pip install --upgrade twine build 'psycopg[binary]' && python -m pip install -e ."
 
 build:
+	rm -rf -- build dist src/pgstack_django.egg-info
 	devbox run "python -m build && twine check dist/*"
 
 publish:
