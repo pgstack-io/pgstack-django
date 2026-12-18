@@ -1,3 +1,11 @@
+import warnings
+
+warnings.warn(
+    "bemi-django has been renamed to pgstack-django. Please migrate to pgstack-django.",
+    DeprecationWarning,
+    stacklevel=2,
+)
+
 from .middleware import BemiMiddleware, get_bemi_context
 from .mixins import BemiRecordMixin
 from .routers import BemiDatabaseRouter

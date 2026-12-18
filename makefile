@@ -1,21 +1,15 @@
-.PHONY: setup install build publish test
-
-setup:
-	python3 -m venv venv
+.PHONY: install build publish test
 
 install:
-	source ./venv/bin/activate && \
-	pip install --upgrade twine && \
-	pip install --upgrade build
+	devbox install && \
+	devbox run "python -m pip install --upgrade twine build 'psycopg[binary]' && python -m pip install -e ."
 
 build:
-	source ./venv/bin/activate && \
-	python -m build && \
-	twine check dist/*
+	rm -rf -- build dist src/bemi_django.egg-info
+	devbox run "python -m build && twine check dist/*"
 
-publish:
-	source ./venv/bin/activate && \
-	python -m twine upload dist/*
+publish: build
+	devbox run "python -m twine upload dist/*"
 
 test:
-	python -m unittest
+	devbox run "python -m unittest"
